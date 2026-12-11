@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saderam · OBS</title>
+  <link rel="stylesheet" href="overlay.css">
+  <script defer src="../boot.js"></script>
+</head>
+<body data-role="overlay">
+  <p id="session-status" class="load-status" role="status">Ielādē spēli…</p>
+  <main id="game" class="overlay" hidden>
+    <section id="prompt" class="prompt" aria-labelledby="question">
+      <header class="question-meta">
+        <span id="round-progress" class="progress" title="Kārta" hidden></span>
+        <div class="wordmark">
+          <img src="watchmewin-games.png" alt="WatchMeWin Games">
+        </div>
+        <span id="question-progress" class="progress" title="Jautājums" hidden></span>
+      </header>
+      <div class="text-box question-box">
+        <h1 id="question">Gaida jautājumu</h1>
+      </div>
+      <div id="overlay-answers" class="answers" hidden>
+        <div class="answer" id="answer-a">
+          <span class="option-letter">A</span>
+          <div class="text-box"><p id="answer-a-text"></p></div>
+        </div>
+        <div class="answer" id="answer-b">
+          <span class="option-letter">B</span>
+          <div class="text-box"><p id="answer-b-text"></p></div>
+        </div>
+      </div>
+    </section>
+    <section id="scoreboard" class="scoreboard" aria-label="Spēlētāji"></section>
+    <div class="camera-slots" aria-hidden="true">
+      <div class="camera-slot"></div>
+      <div class="camera-slot"></div>
+      <div class="camera-slot"></div>
+    </div>
+  </main>
+  <template id="player-card">
+    <article class="player-card">
+      <div class="player-pick"><span class="pick">?</span></div>
+      <div class="player-card-body">
+        <div class="text-box player-name"><h2></h2></div>
+        <p class="balance"><strong></strong><span>punkti</span></p>
+        <p class="wager"></p>
+        <p class="bet-value">
+          <span class="bet-amount" hidden></span>
+          <span class="score-change" hidden></span>
+        </p>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

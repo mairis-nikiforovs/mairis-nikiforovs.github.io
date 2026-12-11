@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111522">
+  <title>Saderam · Player 1</title>
+  <link rel="stylesheet" href="../style.css">
+  <script defer src="../boot.js"></script>
+</head>
+<body data-role="player1">
+<main class="shell player-shell">
+  <header class="player-header">
+    <h1 id="player-name">Player 1</h1>
+    <p class="player-score"><strong id="points">—</strong> <span>punkti</span></p>
+  </header>
+  <p id="session-status" class="notice" role="status">Ielādē spēli…</p>
+  <noscript><p class="notice">Lai atvērtu spēli, ieslēdz JavaScript pārlūkā.</p></noscript>
+  <div id="game" class="stack" hidden>
+    <p id="connection" class="notice" role="status" hidden></p>
+    <section class="panel stack">
+      <div class="section-top">
+        <p id="progress" class="eyebrow"></p>
+        <p id="phase" class="phase"></p>
+      </div>
+      <h2 id="question">Ielādē spēli…</h2>
+      <form id="bet-form" class="stack" hidden>
+        <fieldset id="bet-fields" class="stack">
+          <legend class="sr-only">Izvēlies atbildi un likmi</legend>
+          <div class="answer-tiles">
+            <label class="answer-tile">
+              <input class="sr-only" type="radio" name="answer" value="A" required>
+              <span class="letter">A</span><span id="option-a"></span>
+            </label>
+            <label class="answer-tile">
+              <input class="sr-only" type="radio" name="answer" value="B" required>
+              <span class="letter">B</span><span id="option-b"></span>
+            </label>
+          </div>
+          <div class="bet-field">
+            <div class="bet-label">
+              <label for="bet">Tava likme</label>
+              <span id="limits" class="muted"></span>
+            </div>
+            <input id="bet" type="number" inputmode="numeric" step="1" autocomplete="off" aria-describedby="limits" required>
+          </div>
+          <button id="submit-bet" class="primary">Apstiprināt atbildi un likmi</button>
+        </fieldset>
+      </form>
+      <div id="read-only-options" class="answer-tiles" hidden>
+        <div class="answer-tile"><span class="letter">A</span><span id="read-a"></span></div>
+        <div class="answer-tile"><span class="letter">B</span><span id="read-b"></span></div>
+      </div>
+      <p id="submission" class="notice" role="status" hidden></p>
+      <p id="bet-feedback" role="status" hidden></p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

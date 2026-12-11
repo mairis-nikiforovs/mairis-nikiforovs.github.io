@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111522">
+  <title>Saderam · Spēles vadība</title>
+  <link rel="stylesheet" href="../style.css">
+  <script defer src="../boot.js"></script>
+</head>
+<body data-role="admin">
+<main class="shell">
+  <p id="session-status" class="notice" role="status">Ielādē spēli…</p>
+  <noscript><p class="notice">Lai atvērtu spēli, ieslēdz JavaScript pārlūkā.</p></noscript>
+  <div id="game" class="stack" hidden>
+    <p id="admin-status" class="notice" role="status">Ielādē spēli…</p>
+    <div id="setup" class="panel stack" hidden>
+      <h2>Sagatavo spēli</h2>
+      <p>Katrs spēlētājs sāks ar 3 000 punktiem.</p>
+      <button id="initialize" class="primary" type="button">Izveidot spēli</button>
+    </div>
+    <div id="dashboard" class="stack" hidden>
+      <div class="admin-tabs" role="tablist" aria-label="Spēles vadība">
+        <button id="game-tab" type="button" role="tab" aria-selected="true" aria-controls="game-panel">Spēle</button>
+        <button id="settings-tab" type="button" role="tab" aria-selected="false" aria-controls="settings-panel" tabindex="-1">Iestatījumi</button>
+      </div>
+      <div id="game-panel" class="admin-grid" role="tabpanel" aria-labelledby="game-tab" tabindex="0">
+        <section class="panel stack">
+          <div class="section-top">
+            <p id="progress" class="eyebrow"></p>
+            <p id="phase" class="phase"></p>
+          </div>
+          <h2 id="question"></h2>
+          <div id="options" class="options" hidden>
+            <div class="option"><span class="letter">A</span><span id="option-a"></span></div>
+            <div class="option"><span class="letter">B</span><span id="option-b"></span></div>
+          </div>
+          <div id="actions" class="actions">
+            <button id="advance" class="primary" type="button" hidden></button>
+            <button id="prepare" type="button" hidden>Sagatavot nākamo jautājumu</button>
+            <button id="lock" class="primary" type="button" hidden>Aizvērt likmes</button>
+            <button id="finish" class="primary" type="button" hidden>Pabeigt spēli</button>
+          </div>
+          <div id="reveal" class="stack" hidden>
+            <p class="muted">Atzīmē pareizo atbildi, lai aprēķinātu punktus.</p>
+            <div class="actions">
+              <button id="correct-a" type="button">Pareizā atbilde · A</button>
+              <button id="correct-b" type="button">Pareizā atbilde · B</button>
+            </div>
+          </div>
+        </section>
+        <section class="panel stack">
+          <h2>Spēlētāji</h2>
+          <div id="players" class="players"></div>
+        </section>
+      </div>
+      <div id="settings-panel" class="admin-grid" role="tabpanel" aria-labelledby="settings-tab" tabindex="0" hidden>
+        <section class="panel stack">
+          <div class="section-top">
+            <h2>Jautājumi</h2>
+            <span id="prepared" class="phase"></span>
+          </div>
+          <form id="editor" class="stack">
+            <label>Kārta un jautājums<select id="question-slot"></select></label>
+            <p id="editor-note" class="muted" hidden>Šis jautājums jau ir atvērts vai izspēlēts.</p>
+            <fieldset id="editor-fields" class="stack">
+              <legend class="sr-only">Jautājuma teksts un atbildes</legend>
+              <label>Jautājums<textarea id="question-text" rows="3" maxlength="400" required></textarea></label>
+              <label>Atbilde A<input id="answer-a" maxlength="160" required></label>
+              <label>Atbilde B<input id="answer-b" maxlength="160" required></label>
+              <button id="save-question" type="submit">Saglabāt jautājumu</button>
+            </fieldset>
+          </form>
+        </section>
+        <div class="stack">
+          <section class="panel stack">
+            <h2>Spēlētāji</h2>
+            <form id="names-form" class="stack">
+              <fieldset id="names-fields" class="stack">
+                <legend class="sr-only">Spēlētāju vārdi</legend>
+                <label>Player 1<input id="name-player1" type="text" maxlength="60" autocomplete="off"></label>
+                <label>Player 2<input id="name-player2" type="text" maxlength="60" autocomplete="off"></label>
+                <label>Player 3<input id="name-player3" type="text" maxlength="60" autocomplete="off"></label>
+                <button id="save-names" type="submit">Saglabāt vārdus</button>
+              </fieldset>
+            </form>
+            <h3 id="player-links-title">Spēlētāju saites</h3>
+            <nav class="player-links" aria-labelledby="player-links-title">
+              <a id="link-player1" href="../player1/">Player 1</a>
+              <a id="link-player2" href="../player2/">Player 2</a>
+              <a id="link-player3" href="../player3/">Player 3</a>
+            </nav>
+          </section>
+          <nav class="player-links" aria-label="OBS">
+            <a href="../overlay/" target="_blank" rel="noopener">OBS pārklājums</a>
+          </nav>
+          <button id="reset" class="danger" type="button">Atiestatīt spēli</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>
