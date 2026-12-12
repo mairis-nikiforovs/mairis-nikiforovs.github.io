@@ -11,8 +11,62 @@ let player;
 let connected = false;
 let readFailed = false;
 let pending = false;
+let scoreTarget;
+let scoreFrame;
+let scoreTimer;
+let scoreAnimations = [];
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 feedback.hidden = true;
 form.reset();
+
+function renderScore() {
+  const next = player?.points;
+  if (next === scoreTarget) return;
+  const points = byId("points");
+  const change = byId("score-change");
+  const score = points.parentElement;
+  const previous = scoreTarget;
+  const from = Number.isFinite(previous) ? Number(points.dataset.value) : next;
+  scoreTarget = next;
+  cancelAnimationFrame(scoreFrame);
+  clearTimeout(scoreTimer);
+  for (const animation of scoreAnimations) animation.cancel();
+  scoreAnimations = [];
+  score.classList.remove("score-gain", "score-loss");
+  change.hidden = true;
+  const setPoints = (value) => {
+    points.dataset.value = value;
+    points.textContent = Number.isFinite(value) ? pointsText(value) : "—";
+  };
+  setPoints(next);
+  if (!Number.isFinite(previous) || !Number.isFinite(next)) return;
+
+  const delta = next - previous;
+  score.classList.add(delta > 0 ? "score-gain" : "score-loss");
+  change.textContent = `${delta > 0 ? "+" : "−"}${pointsText(Math.abs(delta))}`;
+  change.hidden = false;
+  if (!reducedMotion.matches) {
+    const start = performance.now();
+    const count = (now) => {
+      const progress = Math.min((now - start) / 1100, 1);
+      setPoints(Math.round(from + (next - from) * (1 - (1 - progress) ** 3)));
+      if (progress < 1) scoreFrame = requestAnimationFrame(count);
+    };
+    setPoints(from);
+    scoreFrame = requestAnimationFrame(count);
+    scoreAnimations = [
+      points.animate([{ transform: "scale(1)" }, { transform: "scale(1.16)" }, { transform: "scale(1)" }],
+        { duration: 650, easing: "ease-out" }),
+      change.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "translateY(0)", offset: .15 },
+        { opacity: 1, transform: "translateY(0)", offset: .8 }, { opacity: 0, transform: "translateY(-8px)" }],
+        { duration: 2200, easing: "ease-out" })
+    ];
+  }
+  scoreTimer = setTimeout(() => {
+    score.classList.remove("score-gain", "score-loss");
+    change.hidden = true;
+  }, 2200);
+}
 
 function render() {
   const connection = byId("connection");
@@ -21,7 +75,7 @@ function render() {
     ? "Firebase liedza piekļuvi spēlei. Sazinies ar vadītāju."
     : "Nav savienojuma ar spēli. Gaida savienojumu…";
 
-  byId("points").textContent = player ? pointsText(player.points) : "—";
+  renderScore();
   const phase = current?.phase;
   const question = current?.question;
   const entry = player?.entry?.questionId === current?.questionId ? player?.entry : undefined;
@@ -39,10 +93,16 @@ function render() {
   if (!question) return;
   byId("option-a").textContent = question.A;
   byId("option-b").textContent = question.B;
-  byId("read-a").textContent = question.A;
-  byId("read-b").textContent = question.B;
-  byId("read-a").parentElement.classList.toggle("correct", current.correctAnswer === "A");
-  byId("read-b").parentElement.classList.toggle("correct", current.correctAnswer === "B");
+  for (const answer of ["A", "B"]) {
+    const option = byId(`read-${answer.toLowerCase()}`);
+    const wager = byId(`wager-${answer.toLowerCase()}`);
+    const selected = entry?.answer === answer;
+    option.textContent = question[answer];
+    option.parentElement.classList.toggle("selected", selected && phase !== "revealed");
+    option.parentElement.classList.toggle("correct", current.correctAnswer === answer);
+    wager.hidden = !selected;
+    wager.textContent = selected ? `Tava likme · ${pointsText(entry.amount)} punkti` : "";
+  }
 
   if (showForm && player) {
     const { min, max } = betLimits(player.points, current.maxPercent);
@@ -66,7 +126,7 @@ function render() {
   } else if (pending) {
     message = "Gaida likmes apstiprinājumu…";
   } else if (entry) {
-    message = `Likme pieņemta · ${entry.answer} · ${pointsText(entry.amount)} punkti`;
+    message = "Likme pieņemta. Gaida pareizo atbildi.";
   } else if (phase === "locked") {
     message = "Likmes ir slēgtas. Gaida pareizo atbildi.";
   }
@@ -81,6 +141,7 @@ onValue(gameRef, (snapshot) => {
   byId("player-name").textContent = name;
   document.title = `Saderam · ${name}`;
   const previousQuestion = current?.questionId;
+  if (current?.runId !== game?.current?.runId) scoreTarget = undefined;
   current = game?.current ?? null;
   player = game?.players?.[playerId];
   if (current?.questionId !== previousQuestion) {

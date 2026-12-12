@@ -12,7 +12,7 @@
 <main class="shell player-shell">
   <header class="player-header">
     <h1 id="player-name">Player 3</h1>
-    <p class="player-score"><strong id="points">—</strong> <span>punkti</span></p>
+    <p class="player-score"><strong id="points">—</strong> <span>punkti</span><span id="score-change" class="score-change" aria-live="polite" aria-atomic="true" hidden></span></p>
   </header>
   <p id="session-status" class="notice" role="status">Ielādē spēli…</p>
   <noscript><p class="notice">Lai atvērtu spēli, ieslēdz JavaScript pārlūkā.</p></noscript>
@@ -48,8 +48,8 @@
         </fieldset>
       </form>
       <div id="read-only-options" class="answer-tiles" hidden>
-        <div class="answer-tile"><span class="letter">A</span><span id="read-a"></span></div>
-        <div class="answer-tile"><span class="letter">B</span><span id="read-b"></span></div>
+        <div class="answer-tile"><span class="letter">A</span><span id="read-a"></span><span id="wager-a" class="answer-wager" hidden></span></div>
+        <div class="answer-tile"><span class="letter">B</span><span id="read-b"></span><span id="wager-b" class="answer-wager" hidden></span></div>
       </div>
       <p id="submission" class="notice" role="status" hidden></p>
       <p id="bet-feedback" role="status" hidden></p>

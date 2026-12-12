@@ -137,7 +137,7 @@ button:not(:disabled):hover, .player-links a:hover { border-color: var(--accent)
   justify-content: space-between;
   align-items: center;
   gap: .75rem;
-  padding-bottom: .85rem;
+  padding-bottom: 1.8rem;
   margin-bottom: .9rem;
   border-bottom: 1px solid var(--line);
 }
@@ -147,6 +147,7 @@ button:not(:disabled):hover, .player-links a:hover { border-color: var(--accent)
   overflow-wrap: anywhere;
 }
 .player-score {
+  position: relative;
   display: flex;
   align-items: baseline;
   gap: .35rem;
@@ -160,6 +161,16 @@ button:not(:disabled):hover, .player-links a:hover { border-color: var(--accent)
   color: var(--accent);
 }
 .player-score span { font-size: .85rem; }
+.player-score .score-change {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.player-score.score-gain strong, .player-score.score-gain .score-change { color: #80f5a5; }
+.player-score.score-loss strong, .player-score.score-loss .score-change { color: #ff777f; }
 .answer-tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -189,9 +200,19 @@ label.answer-tile { cursor: pointer; }
   background: var(--panel);
   font-size: .85rem;
 }
-.answer-tile:has(input:checked), .answer-tile.correct {
+.answer-tile:has(input:checked), .answer-tile.selected, .answer-tile.correct {
   border-color: var(--accent);
   background: #303514;
+}
+.answer-wager {
+  margin-top: .25rem;
+  padding: .35rem .55rem;
+  border-radius: .5rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: .85rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
 }
 .answer-tile:has(input:focus-visible) {
   outline: 2px solid var(--accent);
