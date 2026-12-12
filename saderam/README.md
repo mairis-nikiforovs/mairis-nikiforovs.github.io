@@ -23,6 +23,8 @@ Saderam uses the existing Firebase Realtime Database. If the admin page reports 
 
 Players submit one answer and stake per question. A correct answer returns twice the stake, so the balance rises by the stake. An incorrect answer deducts the stake. A missed submission leaves the balance unchanged. The minimum is rounded up and the maximum is rounded down to keep whole-point bets inside the percentage limits. The round caps are 20%, 30%, and 50%, with a 5% minimum throughout.
 
+If the host selects the wrong correct answer, **Atcelt atbildi un atjaunot punktus** reverses that question's score changes and returns to locked betting. The submitted bets stay in place, and the host can choose the correct answer again. Undo is available until the next question is opened or the game is finished.
+
 ## OBS overlay
 
 Add `/saderam/overlay/` as a Browser Source at **1920 × 1080**. You can also find the URL under **Iestatījumi** in the admin panel. Stack the Browser Source above the three camera sources. Crop and position the cameras as follows. The overlay rounds their corners. [OBS Browser Source settings](https://obsproject.com/kb/browser-source)
@@ -33,6 +35,6 @@ Add `/saderam/overlay/` as a Browser Source at **1920 × 1080**. You can also fi
 | Player 2 | 664 | 476 | 592 | 560 |
 | Player 3 | 1280 | 476 | 592 | 560 |
 
-The overlay shows the live question, options, name, balance, and bet for each player. Submitted choices appear in the strip beside each name, with the wager below the score. When the host reveals the answer, each submitted choice turns green or red, the totals count up or down, and the signed wager appears briefly. The question, answers, progress counters, and wager statuses fade between questions.
+The overlay shows the live question, options, name, and balance for each player. While betting is open, a submitted bet shows a checkmark beside the name and a masked wager (`•••`) below the score. The choice and wager appear only when the host locks betting. When the host reveals the answer, each submitted choice turns green or red, the totals count up or down, and the signed wager appears briefly. The question, answers, progress counters, and wager statuses fade between questions.
 
 For local testing, run `python3 -m http.server 8000` from the repository root and open `http://localhost:8000/saderam/`. The local pages use the same Firebase project as the published pages.

@@ -135,6 +135,7 @@ function render() {
   for (const { id, card, name, wager, pick, amount } of players) {
     const player = game?.players?.[id];
     const entry = question && player?.entry?.questionId === current.questionId ? player.entry : undefined;
+    const showBet = Boolean(entry) && ["locked", "revealed"].includes(phase);
     const winner = finished && player?.points === leadingScore;
     name.textContent = playerName(id, game?.playerNames);
 
@@ -143,9 +144,10 @@ function render() {
     card.classList.toggle("pick-correct", revealed && entry.answer === current.correctAnswer);
     card.classList.toggle("pick-incorrect", revealed && entry.answer !== current.correctAnswer);
     wager.classList.toggle("winner", winner);
-    pick.textContent = entry?.answer ?? "?";
+    // Confirm submission without exposing the choice or stake while betting is open.
+    pick.textContent = entry ? (showBet ? entry.answer : "✓") : "?";
     amount.hidden = !entry;
-    amount.textContent = entry ? numberText(entry.amount) : "";
+    amount.textContent = entry ? (showBet ? numberText(entry.amount) : "•••") : "";
     wager.textContent = entry ? "Likme"
       : winner ? (leaders > 1 ? "Dalīta 1. vieta" : "Uzvarētājs")
       : finished ? ""

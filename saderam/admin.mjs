@@ -1,7 +1,7 @@
 import { gameRef, connectionRef, onValue, runTransaction } from "./firebase.mjs";
 import {
   PLAYERS, QUESTION_COUNT, questionKey, playerName, phaseLabel, progressLabel,
-  newGame, openNext, lockBets, revealAnswer, finishGame
+  newGame, openNext, lockBets, revealAnswer, undoReveal, finishGame
 } from "./game.mjs";
 import { byId, pointsText } from "./ui.mjs";
 
@@ -42,7 +42,7 @@ for (let index = 0; index < QUESTION_COUNT; index++) {
   slot.add(new Option(progressLabel(index), index));
 }
 
-for (const action of ["initialize", "advance", "prepare", "lock", "correct-a", "correct-b", "finish", "reset"]) {
+for (const action of ["initialize", "advance", "prepare", "lock", "correct-a", "correct-b", "undo", "finish", "reset"]) {
   byId(action).addEventListener("click", () => controls[action]());
 }
 editor.addEventListener("submit", (event) => {
@@ -167,6 +167,8 @@ function render() {
   byId("phase").textContent = phaseLabel(phase);
   byId("question").textContent = question?.text ?? (phase === "finished" ? "Gala rezultāti" : "Spēle gatava sākumam");
   byId("options").hidden = !question;
+  byId("correct-a").textContent = question ? `A · ${question.A}` : "";
+  byId("correct-b").textContent = question ? `B · ${question.B}` : "";
   if (question) {
     byId("option-a").textContent = question.A;
     byId("option-b").textContent = question.B;
@@ -176,16 +178,20 @@ function render() {
 
   byId("advance").hidden = !canAdvance || !nextPrepared;
   byId("advance").disabled = !ready;
-  byId("advance").textContent = `Atvērt · ${progressLabel(next)}`;
+  byId("advance").textContent = "Nākamais Jautājums";
   byId("prepare").hidden = !canAdvance || Boolean(nextPrepared);
   byId("prepare").disabled = pending;
   byId("lock").hidden = phase !== "open";
-  byId("lock").textContent = `Aizvērt likmes · ${activeEntries(game)}/${PLAYERS.length}`;
+  byId("lock").textContent = "Lock in";
   byId("reveal").hidden = phase !== "locked";
+  byId("undo").hidden = phase !== "revealed";
   byId("finish").hidden = phase !== "revealed" || index !== QUESTION_COUNT - 1;
-  for (const id of ["lock", "correct-a", "correct-b", "finish", "reset"]) {
+  for (const id of ["lock", "correct-a", "correct-b", "undo", "finish", "reset"]) {
     byId(id).disabled = !ready;
   }
+  byId("lock").disabled = !ready || activeEntries(game) !== PLAYERS.length;
+  byId("lock").title = activeEntries(game) === PLAYERS.length
+    ? "" : `Gaida visu spēlētāju likmes · ${activeEntries(game)}/${PLAYERS.length}`;
 
   byId("prepared").textContent = `${Object.keys(questions ?? {}).length}/${QUESTION_COUNT} sagatavoti`;
   const alreadyPlayed = selected <= index;
@@ -255,12 +261,19 @@ const controls = {
   },
   lock: () => {
     if (game?.current.phase !== "open") return;
-    const count = activeEntries(game);
-    if (count < PLAYERS.length && !window.confirm(`Iesniegtas ${count} no ${PLAYERS.length} likmēm. Aizvērt likmes?`)) return;
+    if (activeEntries(game) !== PLAYERS.length) return;
     change(lockBets, "Likmes slēgtas.");
   },
   "correct-a": () => reveal("A"),
   "correct-b": () => reveal("B"),
+  undo: () => {
+    if (game?.current.phase !== "revealed") return;
+    const expected = game.current;
+    change((latest) => {
+      if (latest.current.questionId !== expected.questionId || latest.current.correctAnswer !== expected.correctAnswer) return;
+      return undoReveal(latest);
+    }, "Atbilde atcelta. Punkti atjaunoti. Izvēlies pareizo atbildi vēlreiz.");
+  },
   finish: () => change(finishGame, "Spēle pabeigta."),
   reset: async () => {
     if (!window.confirm("Atiestatīt spēli? Spēlētājiem atkal būs 3 000 punktu. Jautājumi un vārdi paliks saglabāti.")) return;

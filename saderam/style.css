@@ -1,17 +1,20 @@
 :root {
   color-scheme: dark;
-  --bg: #111522;
-  --panel: #1b2031;
-  --well: #141928;
-  --line: #39425a;
-  --text: #f5f4f8;
-  --muted: #bec7dc;
-  --accent: #c9fa70;
-  --accent-ink: #1d2b11;
-  --danger: #ffc1b8;
+  --bg: #16071f;
+  --panel: #25102f;
+  --well: #1b0b25;
+  --line: #c55cda;
+  --text: #faf5fc;
+  --muted: #ddcce3;
+  --accent: #c4ff00;
+  --accent-ink: #1c2400;
+  --danger: #ff87c7;
   font: 16px/1.5 system-ui, -apple-system, sans-serif;
   color: var(--text);
-  background: var(--bg);
+  background:
+    linear-gradient(146deg, transparent 64%, #bc16c33d 76%, #f02be266 78%, transparent 78.2%),
+    radial-gradient(ellipse at 63% 10%, #481650, var(--bg) 76%);
+  background-attachment: fixed;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -188,7 +191,7 @@ label.answer-tile { cursor: pointer; }
 }
 .answer-tile:has(input:checked), .answer-tile.correct {
   border-color: var(--accent);
-  background: #2a3623;
+  background: #303514;
 }
 .answer-tile:has(input:focus-visible) {
   outline: 2px solid var(--accent);

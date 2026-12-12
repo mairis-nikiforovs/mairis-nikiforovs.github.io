@@ -55,6 +55,7 @@ export function openNext(game, questionId) {
 
 export function lockBets(game) {
   if (game.current.phase !== "open") return;
+  if (!PLAYERS.every((id) => game.players[id]?.entry?.questionId === game.current.questionId)) return;
   return { ...game, current: { ...game.current, phase: "locked" } };
 }
 
@@ -82,6 +83,16 @@ export function revealAnswer(game, correctAnswer) {
     return [player, { ...game.players[player], points: points + delta, delta }];
   }));
   return { ...game, players, current: { ...current, phase: "revealed", correctAnswer } };
+}
+
+export function undoReveal(game) {
+  if (game?.current?.phase !== "revealed") return;
+  const { correctAnswer, ...current } = game.current;
+  const players = Object.fromEntries(PLAYERS.map((id) => {
+    const { delta = 0, ...player } = game.players[id];
+    return [id, { ...player, points: player.points - delta }];
+  }));
+  return { ...game, players, current: { ...current, phase: "locked" } };
 }
 
 export function finishGame(game) {

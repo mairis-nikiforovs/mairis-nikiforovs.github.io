@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111522">
+  <meta name="theme-color" content="#16071f">
   <title>Saderam · Spēles vadība</title>
   <link rel="stylesheet" href="../style.css">
   <script defer src="../boot.js"></script>
@@ -38,14 +38,16 @@
           <div id="actions" class="actions">
             <button id="advance" class="primary" type="button" hidden></button>
             <button id="prepare" type="button" hidden>Sagatavot nākamo jautājumu</button>
-            <button id="lock" class="primary" type="button" hidden>Aizvērt likmes</button>
+            <button id="lock" class="primary" type="button" hidden>Lock in</button>
+            <button id="undo" type="button" hidden>Atcelt atbildi un atjaunot punktus</button>
             <button id="finish" class="primary" type="button" hidden>Pabeigt spēli</button>
           </div>
-          <div id="reveal" class="stack" hidden>
+          <div id="reveal" class="stack" role="group" aria-labelledby="correct-answer-title" hidden>
+            <h3 id="correct-answer-title">Pareizā Atbilde</h3>
             <p class="muted">Atzīmē pareizo atbildi, lai aprēķinātu punktus.</p>
             <div class="actions">
-              <button id="correct-a" type="button">Pareizā atbilde · A</button>
-              <button id="correct-b" type="button">Pareizā atbilde · B</button>
+              <button id="correct-a" type="button"></button>
+              <button id="correct-b" type="button"></button>
             </div>
           </div>
         </section>
