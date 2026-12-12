@@ -73,6 +73,13 @@
               <button id="save-question" type="submit">Saglabāt jautājumu</button>
             </fieldset>
           </form>
+          <form id="import-form" class="stack">
+            <h3>Importēt jautājumus no JSON</h3>
+            <p id="import-help" class="muted">Jautājumi secīgi aizstās sagatavotos jautājumus, sākot ar nākamo neatvērto jautājumu. Pārējie jautājumi paliks nemainīti. Vispirms saglabā izmaiņas jautājumu redaktorā.</p>
+            <label>JSON masīvs<textarea id="import-json" rows="8" required spellcheck="false" aria-describedby="import-help" placeholder='[{"question": "Vai tas izdosies?", "answer1": "Jā", "answer2": "Nē"}]'></textarea></label>
+            <p id="import-status" class="notice" role="status" hidden></p>
+            <button id="import-questions" type="submit">Importēt jautājumus</button>
+          </form>
         </section>
         <div class="stack">
           <section class="panel stack">

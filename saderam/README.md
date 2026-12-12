@@ -27,6 +27,8 @@ If the host selects the wrong correct answer, **Atcelt atbildi un atjaunot punkt
 
 ## OBS overlay
 
+In admin **Iestatījumi**, use **Importēt jautājumus no JSON** to paste an array such as `[{"question":"Vai tas izdosies?","answer1":"Jā","answer2":"Nē"}]`. The first item replaces the next unopened question, and subsequent items fill the following slots, up to 15 total questions. Already opened questions and slots outside the imported range are preserved. Save any editor changes before importing. Every object must have exactly these three string fields; question text is limited to 400 characters and each answer to 160. The entire array is validated before anything is saved.
+
 Add `/saderam/overlay/` as a Browser Source at **1920 × 1080**. You can also find the URL under **Iestatījumi** in the admin panel. Stack the Browser Source above the three camera sources. Crop and position the cameras as follows. The overlay rounds their corners. [OBS Browser Source settings](https://obsproject.com/kb/browser-source)
 
 | Camera | X | Y | Width | Height |

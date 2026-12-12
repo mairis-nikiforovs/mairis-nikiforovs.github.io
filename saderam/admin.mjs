@@ -4,6 +4,7 @@ import {
   newGame, openNext, lockBets, revealAnswer, undoReveal, finishGame
 } from "./game.mjs";
 import { byId, pointsText } from "./ui.mjs";
+import { parseQuestionImport } from "./questions.mjs";
 
 const slot = byId("question-slot");
 const editor = byId("editor");
@@ -50,6 +51,10 @@ editor.addEventListener("submit", (event) => {
   controls.save();
 });
 editor.addEventListener("input", () => controls.render());
+byId("import-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  controls.importQuestions();
+});
 slot.addEventListener("change", () => controls.select());
 namesForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -199,6 +204,10 @@ function render() {
   slot.disabled = pending;
   byId("editor-fields").disabled = alreadyPlayed || pending;
   byId("save-question").disabled = !ready || !unsaved;
+  byId("import-json").disabled = pending;
+  byId("import-questions").disabled = !ready || unsaved || next >= QUESTION_COUNT;
+  byId("import-questions").title = unsaved ? "Vispirms saglabā izmaiņas jautājumu redaktorā."
+    : next >= QUESTION_COUNT ? "Nav brīvu jautājumu vietu. Vispirms atiestati spēli." : "";
   byId("names-fields").disabled = pending;
   byId("save-names").disabled = !ready || !editedNames().length;
   renderPlayers(game);
@@ -313,6 +322,29 @@ const controls = {
       if (selected <= latest.current.index || !sameQuestion(previous, latest.questions?.[key])) return;
       return { ...latest, questions: { ...latest.questions, [key]: question } };
     }, "Jautājums saglabāts.", { checkPhase: false });
+    if (saved) {
+      loadQuestion();
+      render();
+    }
+  },
+  importQuestions: async () => {
+    if (!game || !connected || pending || readFailed || !sameQuestion(baseline, readEditor())) return;
+    const status = byId("import-status");
+    status.hidden = false;
+    let imported;
+    try {
+      imported = parseQuestionImport(byId("import-json").value, game.current.index + 1);
+    } catch (error) {
+      status.textContent = error.message;
+      return;
+    }
+    const previous = game.questions;
+    status.textContent = "Importē…";
+    const saved = await change((latest) => {
+      if (Object.keys(imported).some((key) => !sameQuestion(previous?.[key], latest.questions?.[key]))) return;
+      return { ...latest, questions: { ...latest.questions, ...imported } };
+    }, `Importēti jautājumi: ${Object.keys(imported).length}.`);
+    status.textContent = saved ? `Importēti jautājumi: ${Object.keys(imported).length}.` : message;
     if (saved) {
       loadQuestion();
       render();
